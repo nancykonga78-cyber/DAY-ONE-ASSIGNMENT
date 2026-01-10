@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sales - Karibu Groceries</title>
+    <link rel="stylesheet" href="Sales.css" />
+  </head>
+  <body>
+    <!-- =========================
+         PAGE HEADER
+         ========================= -->
+    <header>
+      <h2>Record Sale</h2>
+      <button id="logoutBtn">Log Out</button>
+      <!-- Logout button -->
+    </header>
+
+    <!-- =========================
+         SALES FORM
+         ========================= -->
+    <form id="salesForm">
+      <label for="produceName">Produce Name</label>
+      <select id="produceName" required>
+        <!-- Populated dynamically from stock -->
+      </select>
+
+      <label for="tonnageSold">Tonnage Sold (kg)</label>
+      <input type="number" id="tonnageSold" min="1" required />
+
+      <label for="amountPaid">Amount Paid (UGX)</label>
+      <input type="number" id="amountPaid" readonly />
+
+      <label for="buyerName">Buyer Name</label>
+      <input type="text" id="buyerName" minlength="2" required />
+
+      <label for="agentName">Sales Agent</label>
+      <input type="text" id="agentName" readonly />
+
+      <label for="saleDateTime">Date & Time</label>
+      <input type="datetime-local" id="saleDateTime" required />
+
+      <button type="submit">Save Sale</button>
+    </form>
+
+    <script>
+      // -----------------------------
+      // GET LOGGED-IN USER
+      // -----------------------------
+      const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+
+      if (
+        !loggedInUser ||
+        (loggedInUser.role !== 'sales' && loggedInUser.role !== 'manager')
+      ) {
+        alert('Access denied!');
+        location.href = 'Login.html';
+      }
+
+      // Fill agent name
+      document.getElementById('agentName').value = loggedInUser.fullName;
+
+      // Logout functionality
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('loggedInUser');
+        location.href = 'Login.html';
+      });
+
+      // -----------------------------
+      // LOAD STOCK AND POPULATE DROPDOWN
+      // -----------------------------
+      let stock = JSON.parse(localStorage.getItem('kglStock')) || [];
+      const produceSelect = document.getElementById('produceName');
+
+      // Filter by branch and positive stock
+      const branchStock = stock.filter(
+        (item) => item.branch === loggedInUser.branch && item.tonnage > 0
+      );
+
+      branchStock.forEach((item) => {
+        const option = document.createElement('option');
+        option.value = item.produceName;
+        option.text = `${item.produceName} (${item.tonnage}kg @ ${item.pricePerKg}/kg)`;
+        option.dataset.price = item.pricePerKg;
+        option.dataset.type = item.produceType; // save produce type
+        produceSelect.appendChild(option);
+      });
+
+      // -----------------------------
+      // AUTO-CALCULATE AMOUNT PAID
+      // -----------------------------
+      document
+        .getElementById('tonnageSold')
+        .addEventListener('input', function () {
+          const selected = produceSelect.selectedOptions[0];
+          if (!selected) return;
+          const qty = parseInt(this.value) || 0;
+          const price = parseInt(selected.dataset.price);
+          document.getElementById('amountPaid').value = price * qty;
+        });
+
+      // -----------------------------
+      // HANDLE SALES FORM SUBMISSION
+      // -----------------------------
+      document
+        .getElementById('salesForm')
+        .addEventListener('submit', function (e) {
+          e.preventDefault();
+
+          const produceName = produceSelect.value;
+          const tonnageSold = parseInt(
+            document.getElementById('tonnageSold').value
+          );
+          const buyerName = document.getElementById('buyerName').value.trim();
+          const saleDateTime = document.getElementById('saleDateTime').value;
+
+          // Reload stock for safety
+          stock = JSON.parse(localStorage.getItem('kglStock')) || [];
+          const produce = stock.find(
+            (p) =>
+              p.produceName === produceName && p.branch === loggedInUser.branch
+          );
+
+          if (!produce) {
+            alert('Produce not found in stock!');
+            return;
+          }
+
+          if (tonnageSold > produce.tonnage) {
+            alert('Not enough stock!');
+            return;
+          }
+
+          // Calculate amount paid
+          const amountPaid = tonnageSold * produce.pricePerKg;
+          document.getElementById('amountPaid').value = amountPaid;
+
+          // Reduce stock
+          produce.tonnage -= tonnageSold;
+
+          // -----------------------------
+          // AUTOMATICALLY DETERMINE PRODUCE TYPE
+          // -----------------------------
+          let produceType;
+          const legumes = ['Beans', 'Cow peas', 'G-nuts', 'Soybeans'];
+          produceType = legumes.includes(produceName)
+            ? 'Legumes'
+            : 'Cereals/Grains';
+
+          // -----------------------------
+          // CREATE MANAGER NOTIFICATION IF STOCK ZERO
+          // -----------------------------
+          if (produce.tonnage === 0) {
+            let notifications =
+              JSON.parse(localStorage.getItem('kglNotifications')) || [];
+            notifications.push({
+              role: 'manager',
+              branch: loggedInUser.branch,
+              produceName: produce.produceName,
+              message: `${produce.produceName} is OUT OF STOCK`,
+              time: new Date().toLocaleString(),
+            });
+            localStorage.setItem(
+              'kglNotifications',
+              JSON.stringify(notifications)
+            );
+            alert(`${produce.produceName} is out of stock. Manager notified.`);
+          }
+
+          // -----------------------------
+          // SAVE UPDATED STOCK
+          // -----------------------------
+          localStorage.setItem('kglStock', JSON.stringify(stock));
+
+          // -----------------------------
+          // SAVE SALE TO SALES ARRAY
+          // -----------------------------
+          let sales = JSON.parse(localStorage.getItem('kglSales')) || [];
+          sales.push({
+            produceName,
+            produceType,
+            tonnageSold,
+            pricePerKg: produce.pricePerKg,
+            totalAmount: amountPaid,
+            buyerName,
+            agentName: loggedInUser.fullName,
+            branch: loggedInUser.branch,
+            dateTime: saleDateTime,
+          });
+          localStorage.setItem('kglSales', JSON.stringify(sales));
+
+          console.log('Updated Stock:', stock); // debug: view updated stock in console
+          console.log('All Sales:', sales); // debug: view all sales array in console
+
+          alert('Sale recorded successfully!');
+          this.reset();
+        });
+    </script>
+  </body>
+</html>

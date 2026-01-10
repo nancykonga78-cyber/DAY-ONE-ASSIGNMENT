@@ -1,0 +1,90 @@
+/* =======================
+   GLOBAL PAGE STYLING
+   ======================= */
+
+/* Styles applied to the entire page */
+body {
+  margin: 0; /* Removes default browser spacing */
+  font-family: 'Segoe UI', Arial, sans-serif; /* Clean, modern font */
+  background: #f1f5f9; /* Light grey background for the whole page */
+}
+
+/* =======================
+   HERO SECTION
+   ======================= */
+
+/* Main hero/banner area at the top of the page */
+.hero {
+  /* Gradient background for visual appeal */
+  background: linear-gradient(135deg, #2ecc71, #27ae60); /* Green gradient */
+
+  color: white; /* Text color inside hero */
+  text-align: center; /* Center text horizontally */
+  padding: 60px 20px; /* Space inside the hero section */
+}
+
+/* Main heading inside the hero section */
+.hero h1 {
+  font-size: 36px; /* Large text for company name */
+  margin-bottom: 10px; /* Space below heading */
+}
+
+/* Subtitle or slogan under the heading */
+.hero p {
+  font-size: 18px; /* Slightly smaller than heading */
+  opacity: 0.9; /* Soft transparency for a clean look */
+}
+
+/* =======================
+   MAIN CONTENT CONTAINER
+   ======================= */
+
+/* Centered content box holding description and buttons */
+.container {
+  width: 420px; /* Fixed width for neat layout */
+  margin: 40px auto; /* Center container horizontally */
+  background: white; /* White card background */
+  padding: 25px; /* Inner spacing */
+  border-radius: 10px; /* Rounded corners */
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08); /* Soft shadow */
+  text-align: center; /* Center text and buttons */
+}
+
+/* Paragraph text inside the container */
+.container p {
+  font-size: 15px; /* Comfortable reading size */
+  line-height: 1.6; /* Better readability */
+  color: #444; /* Dark grey text */
+}
+
+/* =======================
+   BUTTON STYLING
+   ======================= */
+
+/* Base style for all buttons (Login & Sign Up) */
+.btn {
+  display: block; /* Each button on its own line */
+  padding: 12px; /* Button size */
+  margin-top: 15px; /* Space between buttons */
+  font-size: 16px; /* Text size */
+  font-weight: 600; /* Slightly bold text */
+  background: #27ae60; /* Green button color */
+  color: #ffffff; /* White text */
+  text-decoration: none; /* Remove underline from links */
+  border-radius: 6px; /* Rounded button edges */
+  transition: background 0.3s ease; /* Smooth hover effect */
+}
+
+/* Hover effect for buttons */
+.btn:hover {
+  background: #1e8449; /* Darker green on hover */
+}
+
+/* Secondary button (Sign Up) */
+.btn.secondary {
+  background: #3498db; /* Blue color for distinction */
+}
+
+.btn.secondary:hover {
+  background: #2a80b9; /* Darker blue on hover */
+}

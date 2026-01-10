@@ -1,0 +1,151 @@
+/* ================= GLOBAL PAGE STYLING ================= */
+
+/* Style applied to the entire page */
+body {
+  /* Soft gradient background for a clean professional look */
+  background: linear-gradient(120deg, #eef2ff, #ffffff);
+
+  /* Modern, readable font */
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* ================= MAIN CONTAINER ================= */
+
+/* Centers the signup box and gives it a card appearance */
+.container {
+  /* Fixed width for consistent layout */
+  width: 400px;
+
+  /* Centers the container horizontally and adds spacing from top */
+  margin: 60px auto;
+
+  /* White background to stand out from the page */
+  background: white;
+
+  /* Space inside the container */
+  padding: 30px;
+
+  /* Smooth rounded corners */
+  border-radius: 10px;
+
+  /* Light border for definition */
+  border: 1px solid #e0e0e0;
+
+  /* Subtle shadow for depth */
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* ================= PAGE HEADING ================= */
+
+/* Styles the form heading */
+h2 {
+  /* Center-align the heading text */
+  text-align: center;
+
+  /* Brand color */
+  color: #3f51b5;
+
+  /* Larger font size for emphasis */
+  font-size: 26px;
+
+  /* Space below heading */
+  margin-bottom: 20px;
+}
+
+/* ================= FORM LABELS ================= */
+
+/* Styles all form labels */
+label {
+  /* Smaller, readable font */
+  font-size: 14px;
+
+  /* Make labels slightly bold */
+  font-weight: 600;
+
+  /* Space above each label */
+  margin-top: 12px;
+
+  /* Force labels to appear on their own line */
+  display: block;
+
+  /* Neutral dark color */
+  color: #444;
+}
+
+/* ================= INPUTS & SELECT DROPDOWNS ================= */
+
+/* Common styling for text fields and dropdowns */
+input,
+select {
+  /* Full width inside the container */
+  width: 100%;
+
+  /* Inner spacing for comfort */
+  padding: 10px;
+
+  /* Space between label and field */
+  margin-top: 6px;
+
+  /* Rounded corners */
+  border-radius: 5px;
+
+  /* Light border */
+  border: 1px solid #ccc;
+
+  /* Consistent text size */
+  font-size: 14px;
+}
+
+/* ================= FOCUS STATE ================= */
+
+/* Highlight input or select when active */
+input:focus,
+select:focus {
+  /* Change border color when focused */
+  border-color: #3f51b5;
+
+  /* Remove default browser outline */
+  outline: none;
+}
+
+/* ================= BUTTON ================= */
+
+/* Styles the submit button */
+button {
+  /* Full width button */
+  width: 100%;
+
+  /* Space above button */
+  margin-top: 20px;
+
+  /* Comfortable padding */
+  padding: 12px;
+
+  /* Primary action color */
+  background: #3f51b5;
+
+  /* White text for contrast */
+  color: white;
+
+  /* Larger text for visibility */
+  font-size: 16px;
+
+  /* Slightly bold text */
+  font-weight: 600;
+
+  /* Remove default border */
+  border: none;
+
+  /* Rounded corners */
+  border-radius: 6px;
+
+  /* Pointer cursor on hover */
+  cursor: pointer;
+}
+
+/* ================= BUTTON HOVER EFFECT ================= */
+
+/* Change button color when hovered */
+button:hover {
+  background: #303f9f;
+}

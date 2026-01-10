@@ -1,0 +1,169 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <!-- Character encoding -->
+    <meta charset="UTF-8" />
+
+    <!-- Page title -->
+    <title>Sign Up - Karibu Groceries Ltd</title>
+
+    <!-- External stylesheet -->
+    <link rel="stylesheet" href="Signup.css" />
+  </head>
+  <body>
+    <!-- ================= SIGNUP CONTAINER ================= -->
+    <div class="container">
+      <!-- Page heading -->
+      <h2>Create Account</h2>
+
+      <!-- ================= SIGNUP FORM ================= -->
+      <form id="signupForm">
+        <!-- Full name input -->
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" minlength="2" required />
+
+        <!-- Email input -->
+        <label for="email">Email</label>
+        <input type="email" id="email" required />
+
+        <!-- Password input -->
+        <label for="password">Password</label>
+        <input type="password" id="password" required />
+
+        <!-- Confirm password input -->
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" required />
+
+        <!-- Role selection -->
+        <label for="role">Role</label>
+        <select id="role" required>
+          <option value="">Select Role</option>
+          <option value="director">Director</option>
+          <option value="manager">Manager</option>
+          <option value="sales">Sales Agent</option>
+        </select>
+
+        <!-- Branch selection -->
+        <label for="branch">Branch</label>
+        <select id="branch" required>
+          <option value="">Select Branch</option>
+          <option value="Maganjo">Maganjo</option>
+          <option value="Matugga">Matugga</option>
+        </select>
+
+        <!-- Submit button -->
+        <button type="submit">Register</button>
+      </form>
+
+      <!-- Login redirect -->
+      <p class="login-link">
+        Already have an account?
+        <a href="Login.html">Login</a>
+      </p>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+      // Listen for form submission
+      document
+        .getElementById('signupForm')
+        .addEventListener('submit', function (event) {
+          event.preventDefault(); // it prevents the default behaviour of a form submission
+
+          // Collect user input
+          const fullName = document.getElementById('fullName').value.trim();
+          const email = document
+            .getElementById('email')
+            .value.trim()
+            .toLowerCase();
+          const password = document.getElementById('password').value;
+          const confirmPassword =
+            document.getElementById('confirmPassword').value;
+          const role = document.getElementById('role').value;
+          const branch = document.getElementById('branch').value;
+
+          // Check password match
+          if (password !== confirmPassword) {
+            alert('Passwords do not match!');
+            return;
+          }
+
+          // Get existing users
+          const users = JSON.parse(localStorage.getItem('kglUsers')) || [];
+
+          // Prevent duplicate email
+          const emailExists = users.some(function (user) {
+            return user.email === email;
+          });
+
+          if (emailExists) {
+            alert('This email is already registered.');
+            return;
+          }
+
+          // RULE: Only ONE director in the entire company
+          if (role === 'director') {
+            const directorExists = users.some(function (user) {
+              return user.role === 'director';
+            });
+
+            if (directorExists) {
+              alert('Only one Director is allowed in the entire company.');
+              return;
+            }
+          }
+
+          // Get users in the selected branch
+          const branchUsers = users.filter(function (user) {
+            return user.branch === branch;
+          });
+
+          // RULE: One manager per branch
+          if (role === 'manager') {
+            const managerExists = branchUsers.some(function (user) {
+              return user.role === 'manager';
+            });
+
+            if (managerExists) {
+              alert('This branch already has a Manager.');
+              return;
+            }
+          }
+
+          // RULE: Maximum two sales agents per branch
+          if (role === 'sales') {
+            const salesCount = branchUsers.filter(function (user) {
+              return user.role === 'sales';
+            }).length;
+
+            if (salesCount >= 2) {
+              alert('This branch already has two Sales Agents.');
+              return;
+            }
+          }
+
+          // Create user object
+          const newUser = {
+            id: Date.now(),
+            fullName: fullName,
+            email: email,
+            password: password,
+            role: role,
+            branch: branch,
+          };
+
+          // Save user
+          users.push(newUser);
+          localStorage.setItem('kglUsers', JSON.stringify(users));
+
+          // Success message
+          alert('Signup successful. You can now login.');
+
+          // Redirect to login page
+          window.location.href = 'Login.html';
+          this.reset();
+        });
+    </script>
+  </body>
+</html>

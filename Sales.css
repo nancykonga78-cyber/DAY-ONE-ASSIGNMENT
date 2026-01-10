@@ -1,0 +1,108 @@
+/* =========================
+   GLOBAL STYLES
+   ========================= */
+body {
+  margin: 0; /* Remove default browser margin */
+  font-family:
+    'Segoe UI', Arial, sans-serif; /* Clean, modern font for entire page */
+  background: #ced0ed; /* Light gray page background, consistent with manager dashboard */
+  color: #2c3e50; /* Default text color (dark gray) */
+}
+
+/* Main page heading */
+h2 {
+  text-align: center; /* Center the heading */
+  font-size: 26px; /* Large font for prominence */
+  color: #34495e; /* Dark blue-gray heading, matches dashboard header */
+  margin-top: 30px; /* Space from top of page */
+}
+
+/* =========================
+   FORM CONTAINER
+   ========================= */
+form {
+  width: 400px; /* Fixed width for neat layout */
+  margin: 20px auto; /* Center the form horizontally with top/bottom margin */
+  background: #fff; /* White form background, consistent with signup/login */
+  padding: 25px; /* Inner spacing inside the form */
+  border-radius: 10px; /* Rounded corners */
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); /* Soft shadow for 3D effect */
+  border: 1px solid #e0e0e0; /* Subtle border for separation from page background */
+}
+
+/* =========================
+   LABELS AND INPUTS
+   ========================= */
+label {
+  display: block; /* Make labels occupy full width */
+  font-weight: 600; /* Slightly bold for readability */
+  margin-top: 12px; /* Space above each label */
+  font-size: 14px; /* Comfortable text size */
+  color: #2c3e50; /* Dark gray text for labels */
+}
+
+input,
+select {
+  width: 100%; /* Full width input fields */
+  padding: 10px; /* Inner spacing inside inputs */
+  margin-top: 6px; /* Space between label and input */
+  border-radius: 5px; /* Rounded corners */
+  border: 1px solid #ccc; /* Light gray border */
+  font-size: 14px; /* Match label text size */
+}
+
+/* Input focus styling */
+input:focus,
+select:focus {
+  border-color: #34495e; /* Highlight border color matches dashboard/nav */
+  outline: none; /* Remove default outline for cleaner look */
+}
+
+/* =========================
+   READONLY INPUTS
+   ========================= */
+input[readonly] {
+  background-color: #f1f5f9; /* Light gray background for readonly fields */
+  color: #2c3e50; /* Ensure text is visible and consistent */
+}
+
+/* =========================
+   BUTTONS
+   ========================= */
+button {
+  width: 100%; /* Button fills form width */
+  margin-top: 20px; /* Space above button */
+  padding: 12px; /* Inner spacing for better click area */
+  background: #34495e; /* Dark blue-gray button, matches dashboard/nav */
+  color: white; /* White text for contrast */
+  font-size: 16px; /* Larger readable text */
+  font-weight: 600; /* Slightly bold */
+  border: none; /* Remove default border */
+  border-radius: 6px; /* Rounded corners to match inputs */
+  cursor: pointer; /* Pointer cursor to indicate clickable */
+  transition: 0.3s; /* Smooth hover transition */
+}
+
+/* Hover effect for buttons */
+button:hover {
+  background: #2c3e50; /* Darker shade on hover, consistent with manager dashboard */
+}
+
+/* =========================
+   LOGOUT BUTTON
+   ========================= */
+#logoutBtn {
+  width: auto; /* Smaller width than form button */
+  padding: 10px 18px; /* Inner spacing */
+  margin: 20px auto; /* Centered horizontally with vertical spacing */
+  display: block; /* Ensures margin auto works */
+  background: #e74c3c; /* Red button for logout (consistent with dashboard) */
+  color: white; /* White text */
+  border-radius: 6px; /* Rounded edges to match other buttons */
+  font-weight: 600; /* Slightly bold text */
+  cursor: pointer; /* Pointer on hover */
+}
+
+#logoutBtn:hover {
+  background: #c0392b; /* Darker red on hover */
+}
