@@ -1,205 +1,231 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Character encoding -->
     <meta charset="UTF-8" />
-
-    <!-- Responsive layout for all screen sizes -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- Page title -->
-
     <title>KGL Manager Dashboard</title>
-
-    <!-- External CSS for dashboard styling -->
     <link rel="stylesheet" href="Manager-Dashboard.css" />
   </head>
+
   <body>
     <!-- ================= HEADER ================= -->
     <header>
       <h1>KGL Groceries LTD</h1>
-      <!-- Company name  -->
       <button id="logoutBtn">Log Out</button>
-      <!-- Logout button -->
     </header>
 
-    <!-- ================= DASHBOARD CONTAINER ================= -->
     <div class="dashboard-container">
       <!-- ================= LEFT PANEL ================= -->
       <aside>
-        <!-- Manager information -->
         <div id="managerInfo">
           <h3>Welcome, <span id="managerName"></span></h3>
         </div>
 
-        <!-- Navigation buttons -->
         <div id="navigation">
           <button id="openProcurementBtn">Open Procurement</button>
           <button id="openSalesBtn">Open Sales</button>
         </div>
 
-        <!-- Notifications panel -->
         <div id="notificationsPanel">
           <h3>Notifications</h3>
           <ul id="notificationsList"></ul>
-          <!-- Populated dynamically -->
         </div>
       </aside>
 
       <!-- ================= RIGHT PANEL ================= -->
-      <main id="rightPanel">
-        <!-- Dynamic forms (Procurement / Sales) will load here -->
-      </main>
+      <main id="rightPanel"></main>
     </div>
 
-    <!-- ================= JAVASCRIPT ================= -->
     <script>
-      // ------------------ GET LOGGED-IN USER ------------------
-      const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+      // ================= SAFE USER LOAD (FIX 1: Runtime + Syntax) =================
+      let loggedInUser;
+      try {
+        loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+      } catch (error) {
+        alert('Session error. Please log in again.');
+        location.href = 'Login.html';
+      }
 
-      // Redirect if user is not a manager
       if (!loggedInUser || loggedInUser.role !== 'manager') {
         alert('Access denied!');
         location.href = 'Login.html';
       }
 
-      // Display manager name in left panel
-      document.getElementById('managerName').innerText = loggedInUser.fullName;
+      document.getElementById('managerName').innerText =
+        loggedInUser.fullName || 'Manager';
 
-      // ------------------ LOGOUT BUTTON ------------------
-      document
-        .getElementById('logoutBtn')
-        .addEventListener('click', function () {
-          localStorage.removeItem('loggedInUser'); // Clear session
-          location.href = 'Login.html'; // Redirect
-        });
+      // ================= LOGOUT =================
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem('loggedInUser');
+        location.href = 'Login.html';
+      });
 
       const rightPanel = document.getElementById('rightPanel');
 
-      // ------------------ LOAD PROCUREMENT FORM ------------------
+      // ================= LOAD PROCUREMENT FORM =================
       document
         .getElementById('openProcurementBtn')
-        .addEventListener('click', function () {
-          // Load Procurement form dynamically into right panel
+        .addEventListener('click', () => {
           rightPanel.innerHTML = `
-                <section id="procurementSection">
-                    <h2>Produce Procurement</h2>
-                    <form id="procurementForm">
-                        <label>Produce Name</label>
-                        <select id="produceName" required>
-                            <option>Beans</option>
-                            <option>Maize</option>
-                            <option>Cow peas</option>
-                            <option>G-nuts</option>
-                            <option>Soybeans</option>
-                        </select>
+          <section>
+            <h2>Produce Procurement</h2>
+            <form id="procurementForm">
+              <label>Produce Name</label>
+              <select id="produceName" required>
+                <option value="Beans">Beans</option>
+                <option value="Maize">Maize</option>
+                <option value="Cow peas">Cow peas</option>
+                <option value="G-nuts">G-nuts</option>
+                <option value="Soybeans">Soybeans</option>
+              </select>
 
-                        <label>Date</label>
-                        <input type="date" id="date" required>
-                        <label>Time</label>
-                        <input type="time" id="time" required>
+              <label>Date</label>
+              <input type="date" id="date" required />
 
-                        <label>Tonnage (kg)</label>
-                        <input type="number" id="tonnage" min="1000" required>
-                        <label>Cost (UGX)</label>
-                        <input type="number" id="cost" required>
-                        <label>Selling Price per kg (UGX)</label>
-                        <input type="number" id="sellingPrice" required>
+              <label>Time</label>
+              <input type="time" id="time" required />
 
-                        <label>Dealer Name</label>
-                        <input type="text" id="dealerName" minlength="2" required>
-                        <label>Contact</label>
-                        <input type="tel" id="contact" required>
+              <label>Tonnage (kg)</label>
+              <input type="number" id="tonnage" min="1" required />
 
-                        <label>Branch</label>
-                        <select id="branch" required>
-                            <option>Maganjo</option>
-                            <option>Matugga</option>
-                        </select>
+              <label>Cost (UGX)</label>
+              <input type="number" id="cost" required />
 
-                        <button type="submit">Save Procurement</button>
-                    </form>
-                </section>
-            `;
+              <label>Selling Price per kg</label>
+              <input type="number" id="sellingPrice" required />
+
+              <label>Dealer Name</label>
+              <input type="text" id="dealerName" minlength="2" required />
+
+              <label>Contact</label>
+              <input type="tel" id="contact" required />
+
+              <label>Branch</label>
+              <select id="branch" required>
+                <option value="Maganjo">Maganjo</option>
+                <option value="Matugga">Matugga</option>
+              </select>
+
+              <button type="submit">Save Procurement</button>
+            </form>
+          </section>
+        `;
 
           const procurementForm = document.getElementById('procurementForm');
-          let stock = JSON.parse(localStorage.getItem('kglStock')) || [];
 
-          // ------------------ PROCUREMENT FORM SUBMISSION ------------------
-          procurementForm.addEventListener('submit', function (e) {
+          // ================= FORM SUBMISSION =================
+          procurementForm.addEventListener('submit', (e) => {
             e.preventDefault();
 
-            const produceName = document.getElementById('produceName').value;
-            const branch = document.getElementById('branch').value;
-            const tonnage = parseInt(document.getElementById('tonnage').value);
-            const pricePerKg = parseInt(
-              document.getElementById('sellingPrice').value
-            );
+            try {
+              const produceName = document.getElementById('produceName').value;
+              const branch = document.getElementById('branch').value;
 
-            // Check if produce already exists
-            let existingProduce = stock.find(
-              (p) => p.produceName === produceName && p.branch === branch
-            );
-            if (existingProduce) {
-              existingProduce.tonnage += tonnage; // Add new tonnage
-              existingProduce.pricePerKg = pricePerKg; // Update price
-            } else {
-              stock.push({ produceName, branch, tonnage, pricePerKg });
+              // FIX 2: Prevent NaN / negative values
+              const tonnage = parseInt(
+                document.getElementById('tonnage').value,
+                10
+              );
+              const pricePerKg = parseInt(
+                document.getElementById('sellingPrice').value,
+                10
+              );
+
+              if (tonnage <= 0 || isNaN(tonnage)) {
+                alert('Invalid tonnage entered.');
+                return;
+              }
+
+              let stock =
+                JSON.parse(localStorage.getItem('kglStock')) || [];
+
+              // FIX 3: Logical stock update
+              const existingProduce = stock.find(
+                (p) =>
+                  p.produceName === produceName && p.branch === branch
+              );
+
+              if (existingProduce) {
+                existingProduce.tonnage += tonnage;
+                existingProduce.pricePerKg = pricePerKg;
+              } else {
+                stock.push({
+                  produceName,
+                  branch,
+                  tonnage,
+                  pricePerKg,
+                });
+              }
+
+              localStorage.setItem('kglStock', JSON.stringify(stock));
+              alert('Stock updated successfully');
+
+              loadNotifications();
+              procurementForm.reset();
+            } catch (error) {
+              alert('An error occurred while saving procurement.');
+              console.error(error);
             }
-
-            // Remove any OUT OF STOCK notification if stock is now available
-            let notifications =
-              JSON.parse(localStorage.getItem('kglNotifications')) || [];
-            notifications = notifications.filter(
-              (n) => !(n.produceName === produceName && n.branch === branch)
-            );
-            localStorage.setItem(
-              'kglNotifications',
-              JSON.stringify(notifications)
-            );
-
-            // Save updated stock
-            localStorage.setItem('kglStock', JSON.stringify(stock));
-
-            alert(`${produceName} stock updated successfully!`);
-
-            // Refresh notifications panel
-            loadNotifications();
-
-            this.reset();
           });
         });
 
-      // ------------------ LOAD SALES FORM ------------------
-      document
-        .getElementById('openSalesBtn')
-        .addEventListener('click', function () {
-          // Load sales form via iframe for separation
-          rightPanel.innerHTML = `<iframe src="sales.html" frameborder="0" width="100%" height="800px"></iframe>`;
-        });
+      // ================= LOAD SALES =================
+      document.getElementById('openSalesBtn').addEventListener('click', () => {
+        rightPanel.innerHTML = `<iframe src="sales.html" width="100%" height="800"></iframe>`;
+      });
 
-      // ------------------ LOAD NOTIFICATIONS ------------------
+      // ================= LOAD NOTIFICATIONS =================
       function loadNotifications() {
-        const notificationsList = document.getElementById('notificationsList');
+        const notificationsList =
+          document.getElementById('notificationsList');
         notificationsList.innerHTML = '';
 
         let notifications =
           JSON.parse(localStorage.getItem('kglNotifications')) || [];
 
-        // Filter notifications for manager and current branch
         notifications
           .filter(
-            (n) => n.role === 'manager' && n.branch === loggedInUser.branch
+            (n) =>
+              n.role === 'manager' &&
+              (!n.branch || n.branch === loggedInUser.branch)
           )
           .forEach((n) => {
             const li = document.createElement('li');
-            li.innerText = `[${n.time}] ${n.message}`;
+            li.textContent = `[${n.time}] ${n.message}`;
             notificationsList.appendChild(li);
           });
       }
 
-      // ------------------ INITIAL LOAD ------------------
-      loadNotifications(); // Load notifications on page load
+      loadNotifications();
     </script>
   </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
